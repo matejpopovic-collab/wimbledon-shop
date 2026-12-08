@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+
+# build + tooling leftovers
+vite.config.ts.timestamp-*.mjs
+*.tsbuildinfo

@@ -1,0 +1,222 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Brand face. Figma uses three Gotham cuts: Book (body), Medium (labels,
+   buttons) and Bold (headings, prices). Referencing the family name "Gotham"
+   directly let the browser pick whatever Gotham cut happens to be installed
+   (often only Bold/Black), which made body copy render far too heavy.
+   Each weight is now pinned to its exact cut; if a cut is not installed that
+   weight falls through to Montserrat at the same weight.
+   --------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'AELTC Gotham';
+  font-weight: 400;
+  font-style: normal;
+  src: local('Gotham Book'), local('Gotham-Book'), local('GothamBook');
+}
+@font-face {
+  font-family: 'AELTC Gotham';
+  font-weight: 500;
+  font-style: normal;
+  src: local('Gotham Medium'), local('Gotham-Medium'), local('GothamMedium');
+}
+@font-face {
+  font-family: 'AELTC Gotham';
+  font-weight: 700;
+  font-style: normal;
+  src: local('Gotham Bold'), local('Gotham-Bold'), local('GothamBold');
+}
+
+/* ---------------------------------------------------------------------------
+   Design tokens lifted from the Figma variable set (My ParkLive · parking shop)
+   Kept as CSS variables so they can be swapped for the real Carbon token build.
+   --------------------------------------------------------------------------- */
+:root {
+  --wimbledon-green: #006633;
+  --wimbledon-purple: #540082;
+  --background-inverse-01: #0b2917;
+
+  --text-primary: #121619;
+  --text-secondary: #697077;
+  --text-on-colour: #ffffff;
+
+  --border-strong: #dde1e6;
+  --layer-01: #ffffff;
+
+  --neutral-05: #f2f4f8;
+  --neutral-25: #c1c7cd;
+
+  --radius-medium: 8px;
+
+  --spacing-03: 8px;
+  --spacing-04: 12px;
+  --spacing-05: 16px;
+  --spacing-08: 40px;
+  --spacing-09: 48px;
+  --spacing-10: 64px;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--text-primary);
+  font-family: 'AELTC Gotham', 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  /* Never fake a bold from a lighter cut — that is what thickened the copy. */
+  font-synthesis-weight: none;
+}
+
+/* Hide scrollbars on the horizontally scrolling chip/tile rows (mobile). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* The AELTC "Expressive" heading face — Caslon, used for the hero eyebrow. */
+.font-expressive {
+  font-family: 'Adobe Caslon Pro', 'EB Garamond', Caslon, Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+@layer components {
+  /* Bold heading styles / Heading-06 & 08 — line-height 0.95, tracking -0.03em */
+  .heading-display {
+    @apply font-bold uppercase leading-[0.95] tracking-tightest;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-medium leading-[1.2] text-text-primary;
+  }
+
+  .field-input {
+    @apply h-11 w-full rounded-md border border-border-subtle bg-white px-3 text-[14px]
+           text-text-primary outline-none transition
+           placeholder:text-[#9ca3af]
+           focus:border-wimbledon-green focus:ring-2 focus:ring-wimbledon-green/20
+           [&:user-invalid]:border-danger [&:user-invalid]:ring-danger/20;
+  }
+
+  .field-hint {
+    @apply mb-1.5 block text-[12px] leading-[1.4] text-text-secondary;
+  }
+
+  .btn {
+    @apply inline-flex h-11 min-w-[80px] items-center justify-center gap-2 rounded-md
+           px-4 text-[16px] font-medium leading-[1.2] tracking-tightest transition
+           disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .btn-primary {
+    @apply btn bg-wimbledon-green text-white hover:bg-[#00552a] active:bg-[#004723];
+  }
+
+  .btn-ghost {
+    @apply btn text-text-primary hover:bg-neutral-05;
+  }
+
+  .btn-danger-ghost {
+    @apply btn text-danger hover:bg-danger/5;
+  }
+}
+
+/* Ticket-stub notches used on the confirmation + manage-booking cards. */
+.ticket-notch::before,
+.ticket-notch::after {
+  content: '';
+  position: absolute;
+  top: var(--notch-top, 50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--notch-bg, #f9fafb);
+  border: 1px solid #e5e7eb;
+}
+
+.ticket-notch::before {
+  left: -9px;
+  clip-path: inset(0 0 0 50%);
+}
+
+.ticket-notch::after {
+  right: -9px;
+  clip-path: inset(0 50% 0 0);
+}
+
+/* ---------------------------------------------------------------------------
+   Parking map (Leaflet) — car park pins, venue pin and labels
+   --------------------------------------------------------------------------- */
+.carpark-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--wimbledon-green);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: background 0.15s ease;
+  cursor: pointer;
+}
+.carpark-pin span {
+  transform: rotate(45deg);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+}
+.carpark-pin.is-selected {
+  background: var(--wimbledon-purple);
+}
+.carpark-pin.is-active {
+  box-shadow: 0 0 0 4px rgba(0, 102, 51, 0.25), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.venue-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--wimbledon-purple);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.leaflet-tooltip.carpark-label {
+  background: rgba(255, 255, 255, 0.92);
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+}
+.leaflet-tooltip.carpark-label::before {
+  display: none;
+}
+.leaflet-container {
+  font-family: inherit;
+}
+
+/* Native modal dialogs (Manage booking, cart). Both rules are needed so that
+   scrolling over the backdrop or inside the dialog doesn't scroll the page
+   behind it. Progressive enhancement: Safari ignores overscroll-behavior here,
+   but showModal() still makes the page inert. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
