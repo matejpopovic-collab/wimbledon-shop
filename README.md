@@ -18,7 +18,7 @@ npm run smoke    # renders every route and asserts on the content
 
 | Route | Screen |
 | --- | --- |
-| `/` | Reserve Your Parking — date strip, car park selector, seven parking products, locations map |
+| `/` | Reserve Your Parking — date strip, car park selector with interactive map, seven parking products |
 | `/checkout` | Secure Checkout — step 1 vehicle details, step 2 order summary + payment |
 | `/confirmation` | Booking Confirmed — one ticket stub per booking reference |
 | `/manage/:reference` | Manage Your Booking — details, ticket breakdown, download / modify / cancel |
@@ -32,10 +32,20 @@ header opens the lookup dialog, which resolves to `/manage/:reference`.
 src/
   data/catalog.ts          products, car parks, the 14 championship days, money helpers
   context/BookingContext   cart lines, selected dates, car park, completed bookings
-  components/              Header, Hero, Footer, Layout, DateSelector, CarParkSelector,
-                           ParkingGrid, MapSection, CartPanel, ManageBookingModal, ProductIcon
+  data/countries.ts        country list for the vehicle details form
+  components/              Header, Hero, Footer, Layout, ScrollToTop, DateSelector,
+                           CarParkSelector, CarParkMap, ParkingGrid, CartPanel,
+                           ManageBookingModal, ConfirmCancelDialog, useModalDialog,
+                           ProductIcon
   pages/                   LandingPage, CheckoutPage, ConfirmationPage, ManageBookingPage
 ```
+
+## Map
+
+`CarParkMap` (inside `CarParkSelector`) is a Leaflet map of the car parks around
+the venue. Clicking a pin selects that car park, and the expand button toggles a
+larger view. Leaflet is imported lazily because it needs `window` at import time,
+which keeps the smoke test working.
 
 ## Design fidelity notes
 
@@ -55,4 +65,6 @@ src/
 
 - Real payment processing (the card form is presentational).
 - Ticket PDF generation — *Download tickets* currently calls `window.print()`.
-- The map is a static plate; the *Enlarge* button has no handler.
+- Map tiles come from the public OpenStreetMap server, which is fine for prototyping
+  only. Swap `TILE_URL` in `CarParkMap.tsx` for a keyed provider (MapTiler, Stadia,
+  Mapbox…) before production traffic.
